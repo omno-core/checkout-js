@@ -13,6 +13,8 @@ interfaces. Built with TypeScript for type safety and enhanced developer experie
 - 🌐 **Cross-Platform** - Works across all modern browsers and devices
 - 📝 **TypeScript Support** - Full type definitions included
 - 🌍 **Dynamic Language** - Set the cashier language at runtime via a postMessage event
+- 🔑 **Checkout Token** - Short-lived signed token authorizes opening a cashier session
+- 🔁 **Declined-Payment Retry** - Retry-eligible declined deposits can be retried in place, without reopening the Cashier
 
 ## Installation
 
@@ -46,8 +48,10 @@ cashier.on(CashierEmitEvent.PAYMENT_FAILED, (data) => {
 });
 
 // Open payment interface
+// `token` is the checkout token issued by your backend together with the session
 const sessionId = "cashier_session_id";
-cashier.open({ sessionId });
+const token = "checkout_token_from_backend";
+cashier.open({ sessionId, token });
 ```
 
 ## Configuration
@@ -150,6 +154,17 @@ cashier.on(CashierEmitEvent.PAYMENT_CANCELED, (data) => {
   console.warn("⚠️ Payment canceled", data);
 });
 
+// Declined-payment retry (see "Declined-payment retry flow" below)
+cashier.on(CashierEmitEvent.DECLINED_RETRY_OPTION_AVAILABLE, (data) => {
+  // Retry is being offered to the customer — not a final failure yet
+  console.log("🔁 Retry option shown", data);
+});
+
+cashier.on(CashierEmitEvent.RETRY_REQUESTED, (data) => {
+  // Customer chose to retry; the Cashier continues on its own
+  console.log("🔁 Retry requested", data);
+});
+
 cashier.on(CashierEmitEvent.KYC_REQUIRED_FIELD_ERRORS, (data) => {
   console.log("KYC Required Field Errors:", data);
 });
@@ -245,6 +260,10 @@ cashier.on(CashierEmitEvent.CUSTOM_REJECT_ACKNOWLEDGED, ({ messageName }) => {
 // Open Cashier (modal by default)
 cashier.open({ sessionId });
 
+// Open Cashier with a checkout token (recommended — required once token
+// verification is enabled for your merchant account)
+cashier.open({ sessionId, token });
+
 // Open Cashier in a specific container
 cashier.open({ sessionId, containerId: "your-container-id" });
 
@@ -273,6 +292,41 @@ cashier.getDeviceType();
 // Get current session Id
 cashier.getSessionId();
 ```
+
+## Checkout Token
+
+Opening a cashier session is authorized with a **checkout token** — a short-lived,
+signed token issued by the Omno backend together with the session. It is bound to
+your merchant account and expires (by default after ~2 hours), so a leaked cashier
+URL alone is no longer enough to load a session.
+
+Integration is a single extra field on `open()`:
+
+```typescript
+// Your backend creates the session and receives a checkout token alongside it.
+// Pass both to the SDK:
+cashier.open({ sessionId, token });
+```
+
+What the SDK does with it:
+
+- Appends the token to the cashier iframe URL as a one-time `ct` query parameter
+  (URL-encoded). The Cashier immediately moves it into a secure `HttpOnly` cookie
+  and redirects to a clean URL, so the token never stays in the address bar or
+  browser history.
+- Remembers the token for the lifetime of the session and reuses it automatically
+  on `cashier.reload()` — no action needed on your side.
+- If your integration opens the Cashier via URL parameters instead of calling
+  `open()` directly, the token is also picked up automatically from the
+  `omCashierToken` query parameter (alongside `omCashierSessionIdNo`).
+
+When the token is expired or invalid, the Cashier shows a clear **"session
+expired"** screen; generate a new session + token on your backend to let the
+customer continue.
+
+> **Migration note:** existing integrations keep working until token verification
+> is enabled for your merchant account (rolled out per merchant). Start passing
+> `token` before that switch — no other changes are required on your side.
 
 ## Hosted Payment Fields
 
@@ -608,3 +662,23 @@ cashier.on(CashierEmitEvent.PAYMENT_SUCCESS, (data: PaymentEmitEventData) => {
 | `kycRequiredLevelErrors` | `KYCRequiredLevelErrorsData[]` | Fired when required KYC Level(s) are incompatible and must be completed by the user.     |
 | `ANALYTICS_EVENT`        | `PaymentEmitEventData`         | Fired once per unique transaction after deduplication. Use this for analytics and conversion tracking instead of `paymentSuccess`. |
 | `customRejectAcknowledged` | `CustomRejectAcknowledgedData` | Fired when the customer activates the button on a merchant custom reject message (withdraw only). Carries the message `name`; host decides routing/session reload. Cashier does not auto-close. |
+| `declinedRetryOptionAvailable` | `PaymentEmitEventData`     | Fired instead of `paymentFailed` when a declined deposit is retry-eligible and the Cashier is offering the customer a retry. Carries the original transaction. Keep the Cashier open and do not treat the deposit as failed yet. |
+| `retryRequested`         | `PaymentEmitEventData`         | Fired when the customer chooses “Try again” on the declined screen. Carries the original transaction. Informational — the Cashier creates the retry session and continues on it by itself. |
+
+### Declined-payment retry flow
+
+When a card deposit is declined and the decline is retry-eligible, the Cashier
+offers the customer a retry on the declined screen and handles the whole retry
+itself (new session, processing, 3DS) without closing or reopening.
+
+What your integration sees:
+
+1. `declinedRetryOptionAvailable` — the retry option is on screen. The standard
+   `paymentFailed` event is **not** emitted at this point. Keep the Cashier open.
+2. `retryRequested` — the customer chose to retry. No action is required; the
+   Cashier continues in the same window and the payment proceeds to 3DS.
+3. The retry resolves like any payment: `paymentSuccess`, or `paymentFailed` /
+   another `declinedRetryOptionAvailable` if it is declined again.
+
+If the customer dismisses the retry option (“Back to merchant”), the standard
+`paymentFailed` event is emitted and the normal failure flow applies.

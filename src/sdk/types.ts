@@ -11,6 +11,9 @@ export enum CashierMessageType {
   PAYMENT_PENDING = "PAYMENT_PENDING",
   PAYMENT_CANCELED = "PAYMENT_CANCELED",
 
+  DECLINED_RETRY_OPTION_AVAILABLE = "DECLINED_RETRY_OPTION_AVAILABLE",
+  RETRY_REQUESTED = "RETRY_REQUESTED",
+
   MOBILE_OVERLAY_CLICKED = "MOBILE_OVERLAY_CLICKED",
 
   CUSTOM_REJECT_ACKNOWLEDGED = "CUSTOM_REJECT_ACKNOWLEDGED",
@@ -36,6 +39,9 @@ export enum CashierEmitEvent {
   PAYMENT_FAILED = "paymentFailed",
   PAYMENT_PENDING = "paymentPending",
   PAYMENT_CANCELED = "paymentCanceled",
+
+  DECLINED_RETRY_OPTION_AVAILABLE = "declinedRetryOptionAvailable",
+  RETRY_REQUESTED = "retryRequested",
 
   KYC_REQUIRED_FIELD_ERRORS = 'kycRequiredFieldErrors',
   KYC_REQUIRED_LEVEL_ERRORS = 'kycRequiredLevelErrors',
@@ -65,6 +71,9 @@ export type CashierEventMap = {
   [CashierEmitEvent.PAYMENT_FAILED]: PaymentEmitEventData;
   [CashierEmitEvent.PAYMENT_PENDING]: PaymentEmitEventData;
   [CashierEmitEvent.PAYMENT_CANCELED]: PaymentEmitEventData;
+
+  [CashierEmitEvent.DECLINED_RETRY_OPTION_AVAILABLE]: PaymentEmitEventData;
+  [CashierEmitEvent.RETRY_REQUESTED]: PaymentEmitEventData;
 
   [CashierEmitEvent.KYC_REQUIRED_FIELD_ERRORS]: KYCRequiredFieldErrorsData[];
   [CashierEmitEvent.KYC_REQUIRED_LEVEL_ERRORS]: KYCRequiredLevelErrorsData[];

@@ -459,6 +459,9 @@
         case "LIVE_CHAT_CLICK" /* LIVE_CHAT_CLICK */:
           this.emit("liveChatClicked" /* LIVE_CHAT_CLICKED */, data);
           break;
+        case "CUSTOM_REJECT_ACKNOWLEDGED" /* CUSTOM_REJECT_ACKNOWLEDGED */:
+          this.emit("customRejectAcknowledged" /* CUSTOM_REJECT_ACKNOWLEDGED */, data);
+          break;
         case "KYC_REQUIRED_FIELD_ERRORS" /* KYC_REQUIRED_FIELD_ERRORS */:
           this.emit("kycRequiredFieldErrors" /* KYC_REQUIRED_FIELD_ERRORS */, data);
           break;

@@ -254,6 +254,14 @@ export class CashierSDK extends EventEmitter<CashierEventMap> {
         // this.forwardToTrackingBridge("PAYMENT_CANCELED", data as PaymentEmitEventData); // TRACKING_BRIDGE: disabled
         break;
 
+      case CashierMessageType.DECLINED_RETRY_OPTION_AVAILABLE:
+        this.emit(CashierEmitEvent.DECLINED_RETRY_OPTION_AVAILABLE, data as PaymentEmitEventData);
+        break;
+
+      case CashierMessageType.RETRY_REQUESTED:
+        this.emit(CashierEmitEvent.RETRY_REQUESTED, data as PaymentEmitEventData);
+        break;
+
       case CashierMessageType.MOBILE_OVERLAY_CLICKED:
         this.emit(CashierEmitEvent.OVERLAY_CLICKED, undefined);
         this.close();

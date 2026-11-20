@@ -459,6 +459,9 @@
         case "LIVE_CHAT_CLICK" /* LIVE_CHAT_CLICK */:
           this.emit("liveChatClicked" /* LIVE_CHAT_CLICKED */, data);
           break;
+        case "CUSTOM_REJECT_ACKNOWLEDGED" /* CUSTOM_REJECT_ACKNOWLEDGED */:
+          this.emit("customRejectAcknowledged" /* CUSTOM_REJECT_ACKNOWLEDGED */, data);
+          break;
         case "KYC_REQUIRED_FIELD_ERRORS" /* KYC_REQUIRED_FIELD_ERRORS */:
           this.emit("kycRequiredFieldErrors" /* KYC_REQUIRED_FIELD_ERRORS */, data);
           break;
@@ -703,7 +706,7 @@
   };
 
   // src/examples/demo.ts
-  var sessionId = "45e71f59-6c99-4d1b-87d3-8d5d8f909f3c";
+  var sessionId = "d4f0201a-4410-4dec-a09a-d96171dd7e1f";
   var token = "eyJhbGciOiJIUzI1NiIsImtpZCI6ImRlZmF1bHQiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJjYXNoaWVyLXNlcnZpY2UiLCJleHAiOjE3OTA5MzA3MTgsImlhdCI6MTc5MDkyOTgxOCwianRpIjoiYjQ0MGI3MDMtYWRhNi00NjhiLTk4YWMtZjI2MGFkNjdjM2RlIiwibWVyY2hhbnRfaWQiOiJhOWNmNDI1MTllOTQ0OGExOWIwNGI5Yzg2YjBlMWE2NiIsImN1c3RvbWVyX2lkIjoiMWZmZTU2MmYtNzc4YS00OTE4LWFjYmMtMGVjMmM5NjdiMmNiIiwic2Vzc2lvbl9pZCI6IjQ1ZTcxZjU5LTZjOTktNGQxYi04N2QzLThkNWQ4ZjkwOWYzYyJ9.GROYqWWlmiZSPmmzwuGFfODJRIs-1heQGfEAS7-keso";
   var cashier = new CashierSDK({
     device: "AUTO" /* AUTO */,
