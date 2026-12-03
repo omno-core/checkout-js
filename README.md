@@ -662,8 +662,8 @@ cashier.on(CashierEmitEvent.PAYMENT_SUCCESS, (data: PaymentEmitEventData) => {
 | `kycRequiredLevelErrors` | `KYCRequiredLevelErrorsData[]` | Fired when required KYC Level(s) are incompatible and must be completed by the user.     |
 | `ANALYTICS_EVENT`        | `PaymentEmitEventData`         | Fired once per unique transaction after deduplication. Use this for analytics and conversion tracking instead of `paymentSuccess`. |
 | `customRejectAcknowledged` | `CustomRejectAcknowledgedData` | Fired when the customer activates the button on a merchant custom reject message (withdraw only). Carries the message `name`; host decides routing/session reload. Cashier does not auto-close. |
-| `declinedRetryOptionAvailable` | `PaymentEmitEventData`     | Fired instead of `paymentFailed` when a declined deposit is retry-eligible and the Cashier is offering the customer a retry. Carries the original transaction. Keep the Cashier open and do not treat the deposit as failed yet. |
-| `retryRequested`         | `PaymentEmitEventData`         | Fired when the customer chooses “Try again” on the declined screen. Carries the original transaction. Informational — the Cashier creates the retry session and continues on it by itself. |
+| `declinedRetryOptionAvailable` | `RetryEmitEventData`       | Fired instead of `paymentFailed` when a declined deposit is retry-eligible and the Cashier is offering the customer a retry. `retryType` is `"standard"` (same amount) or `"lowerAmount"` (insufficient-funds decline; `amount` is the original amount). Keep the Cashier open and do not treat the deposit as failed yet. |
+| `retryRequested`         | `RetryEmitEventData`           | Fired when the customer confirms a retry on the declined screen. For `retryType: "lowerAmount"`, `amount` is the customer's chosen lower amount. Informational — the Cashier creates the retry session and continues on it by itself. |
 
 ### Declined-payment retry flow
 
@@ -677,6 +677,10 @@ What your integration sees:
    `paymentFailed` event is **not** emitted at this point. Keep the Cashier open.
 2. `retryRequested` — the customer chose to retry. No action is required; the
    Cashier continues in the same window and the payment proceeds to 3DS.
+   Both retry events carry `retryType`: `"standard"` retries the same amount,
+   `"lowerAmount"` (insufficient-funds declines) lets the customer pick a smaller
+   amount first — `retryRequested.amount` is then the chosen amount, while the
+   original declined transaction id stays in `transactionId`.
 3. The retry resolves like any payment: `paymentSuccess`, or `paymentFailed` /
    another `declinedRetryOptionAvailable` if it is declined again.
 

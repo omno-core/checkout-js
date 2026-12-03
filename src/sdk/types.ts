@@ -72,8 +72,8 @@ export type CashierEventMap = {
   [CashierEmitEvent.PAYMENT_PENDING]: PaymentEmitEventData;
   [CashierEmitEvent.PAYMENT_CANCELED]: PaymentEmitEventData;
 
-  [CashierEmitEvent.DECLINED_RETRY_OPTION_AVAILABLE]: PaymentEmitEventData;
-  [CashierEmitEvent.RETRY_REQUESTED]: PaymentEmitEventData;
+  [CashierEmitEvent.DECLINED_RETRY_OPTION_AVAILABLE]: RetryEmitEventData;
+  [CashierEmitEvent.RETRY_REQUESTED]: RetryEmitEventData;
 
   [CashierEmitEvent.KYC_REQUIRED_FIELD_ERRORS]: KYCRequiredFieldErrorsData[];
   [CashierEmitEvent.KYC_REQUIRED_LEVEL_ERRORS]: KYCRequiredLevelErrorsData[];
@@ -95,6 +95,18 @@ export type PaymentEmitEventData = {
   amount?: number,
   merchantTransactionId?: string,
   timestamp?: string
+}
+
+export type RetryType = "standard" | "lowerAmount";
+
+/**
+ * Payload of the declined-retry events. For retryType "lowerAmount"
+ * (insufficient-funds declines), `transactionId` is the original declined
+ * transaction, `amount` on declinedRetryOptionAvailable is the original amount
+ * and on retryRequested the customer's chosen lower amount.
+ */
+export type RetryEmitEventData = PaymentEmitEventData & {
+  retryType?: RetryType,
 }
 
 export type KYCRequiredFieldErrorsData = {
